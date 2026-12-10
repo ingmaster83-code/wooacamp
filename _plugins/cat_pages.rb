@@ -100,7 +100,8 @@ module WooaCat
       base = @site.config['url'].to_s
       today = Time.now.strftime('%Y-%m-%d')
       entries = @site.pages.select { |pg| pg.url.start_with?('/cat/') }.map do |pg|
-        path = pg.url.split('/', -1).map { |part| CGI.escapeURIComponent(part) }.join('/')
+        # pg.url 은 이미 인코딩될 수 있어 풀었다가 한 번만 인코딩한다
+        path = pg.url.split('/', -1).map { |part| CGI.escapeURIComponent(CGI.unescapeURIComponent(part)) }.join('/')
         "  <url><loc>#{base}#{path}</loc><lastmod>#{today}</lastmod></url>
 "
       end.join
