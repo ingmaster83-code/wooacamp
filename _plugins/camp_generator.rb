@@ -60,6 +60,9 @@ module Jekyll
       self.data['title']       = build_title(camp)
       self.data['description'] = build_desc(camp)
       self.data['doShort']     = WOOATOWN_SIDO[camp['doNm']] || camp['doNm']
+      # 시군구가 비었거나 지역 페이지가 없는 곳은 시군구 링크를 만들지 않는다
+      sg = camp['sigunguNm'].to_s
+      self.data['hasSg']       = !sg.empty? && File.exist?(File.join(@base, 'region', self.data['doShort'].to_s, sg, 'index.html'))
     end
 
     private

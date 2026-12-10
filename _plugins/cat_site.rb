@@ -10,6 +10,14 @@ module WooaCatSite
     '전라남도' => '전남', '경상북도' => '경북', '경상남도' => '경남', '제주특별자치도' => '제주', '제주도' => '제주'
   }.freeze
 
+  # 조합 유형에서 같이 쓰는 판별식
+  PET = ->(c) { c['animalCmgCl'].to_s.start_with?('가능') }
+  GLAMP = ->(c) { c['induty'].to_s.include?('글램핑') }
+  CARAVAN = ->(c) { c['induty'].to_s.include?('카라반') }
+  AUTO = ->(c) { c['induty'].to_s.include?('자동차') }
+  VALLEY = ->(c) { c['lctCl'].to_s.include?('계곡') }
+  SEA = ->(c) { !(c['lctCl'].to_s =~ /해변|섬/).nil? }
+
   # 유형 => [slug, 표시명, 판별 람다]
   KINDS = {
     '캠핑장' => ['all', '캠핑장', ->(_) { true }],
@@ -24,7 +32,28 @@ module WooaCatSite
     '아이' => ['kids', '아이랑 가기 좋은 캠핑장', ->(c) { "#{c['sbrsCl']},#{c['posblFcltyCl']}" =~ /놀이터|트렘폴린|어린이놀이/ }],
     '물놀이' => ['pool', '물놀이장 있는 캠핑장', ->(c) { "#{c['sbrsCl']},#{c['posblFcltyCl']}" =~ /물놀이장|수영장/ }],
     '낚시' => ['fishing', '낚시 가능한 캠핑장', ->(c) { c['posblFcltyCl'].to_s.include?('낚시') }],
-    '겨울' => ['winter', '겨울 캠핑장', ->(c) { c['operPdCl'].to_s.include?('겨울') }]
+    '겨울' => ['winter', '겨울 캠핑장', ->(c) { c['operPdCl'].to_s.include?('겨울') }],
+    '반려글램핑' => ['pet-glamping', '애견동반 글램핑장', ->(c) { PET.call(c) && GLAMP.call(c) }],
+    '반려카라반' => ['pet-caravan', '애견동반 카라반 캠핑장', ->(c) { PET.call(c) && CARAVAN.call(c) }],
+    '반려오토' => ['pet-auto', '애견동반 오토캠핑장', ->(c) { PET.call(c) && AUTO.call(c) }],
+    '반려계곡' => ['pet-valley', '애견동반 계곡 캠핑장', ->(c) { PET.call(c) && VALLEY.call(c) }],
+    '반려바다' => ['pet-sea', '애견동반 바다 캠핑장', ->(c) { PET.call(c) && SEA.call(c) }],
+    '계곡글램핑' => ['valley-glamping', '계곡 글램핑장', ->(c) { VALLEY.call(c) && GLAMP.call(c) }],
+    '바다글램핑' => ['sea-glamping', '바다 글램핑장', ->(c) { SEA.call(c) && GLAMP.call(c) }],
+    '계곡오토' => ['valley-auto', '계곡 오토캠핑장', ->(c) { VALLEY.call(c) && AUTO.call(c) }],
+    '바다오토' => ['sea-auto', '바다 오토캠핑장', ->(c) { SEA.call(c) && AUTO.call(c) }],
+    '산' => ['mountain', '산 캠핑장', ->(c) { c['lctCl'].to_s.split(',').include?('산') }],
+    '단풍' => ['autumn', '가을 단풍 캠핑장', ->(c) { c['themaEnvrnCl'].to_s.include?('가을단풍') }],
+    '봄꽃' => ['spring', '봄꽃 캠핑장', ->(c) { c['themaEnvrnCl'].to_s.include?('봄꽃') }],
+    '눈꽃' => ['snow', '겨울 눈꽃 캠핑장', ->(c) { c['themaEnvrnCl'].to_s.include?('겨울눈꽃') }],
+    '일몰' => ['sunset', '일몰 명소 캠핑장', ->(c) { c['themaEnvrnCl'].to_s.include?('일몰') }],
+    '일출' => ['sunrise', '일출 명소 캠핑장', ->(c) { c['themaEnvrnCl'].to_s.include?('일출') }],
+    '걷기' => ['trail', '걷기길 가까운 캠핑장', ->(c) { c['themaEnvrnCl'].to_s.include?('걷기길') }],
+    '수상' => ['water-sports', '수상레저 캠핑장', ->(c) { "#{c['themaEnvrnCl']},#{c['posblFcltyCl']}".include?('수상레저') }],
+    '트레일러' => ['trailer', '트레일러 입장 가능 캠핑장', ->(c) { c['trlerAcmpnyAt'] == 'Y' }],
+    '장비대여' => ['rental', '텐트 빌려주는 캠핑장', ->(c) { c['eqpmnLendCl'].to_s.include?('텐트') }],
+    '체험' => ['program', '체험 프로그램 있는 캠핑장', ->(c) { c['exprnProgrmAt'] == 'Y' }],
+    '국공립' => ['public', '국립·공립 캠핑장', ->(c) { !c['facltDivNm'].to_s.empty? && c['facltDivNm'] != '민간' }]
   }.freeze
 
   class Generator < Jekyll::Generator
